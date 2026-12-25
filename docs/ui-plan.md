@@ -76,6 +76,8 @@ The window has two spaces for messages: the bar above the text box, and the "Sys
 
 ## Steps
 
+**Steps 7 to 10 are paused** since 13 November 2026, while the direction of the app is reconsidered. Do not start them without asking the owner.
+
 1. ~~Message placement (P4).~~ Done. Still to do: show the hovered control's hint on the left of the status bar, including for disabled buttons.
 2. ~~Merge Mute and Speak into Speak/Stop, with Ctrl+Enter to speak and Esc to stop (P2).~~ Done.
 3. ~~Undo for Clear and for Load over existing text (P3).~~ Done. Known debt (grade C): Undo after Load brings back the text and file name, but not voice settings the loaded SSML file changed.
