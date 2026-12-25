@@ -101,6 +101,11 @@ namespace Verbalize.Core.Dialogue
                 {
                     problems.Add($"Row at line {row.FileLine}: it has no id, so it was left out.");
                 }
+                //  Leave out a row whose text was cut at a comma, instead of speaking half of it.
+                else if (table.HasExtraValues(row))
+                {
+                    problems.Add($"{line.Id}: its row has more values than there are columns, so it was left out. Put a text with commas in quotes.");
+                }
                 //  Leave out a line without words, since there is nothing to speak.
                 else if (!line.Text.Any(char.IsLetterOrDigit))
                 {

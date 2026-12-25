@@ -87,6 +87,16 @@ namespace Verbalize.Core.Tests.Dialogue
             Assert.Equal(["Row at line 2: it has no id, so it was left out.", "b: it has no words to speak, so it was left out."], result.Problems);
         }
 
+        /// <summary> A text with a comma but no quotes is left out and explained, instead of being cut at the comma. </summary>
+        [Fact]
+        public void Read_CommaWithoutQuotes_IsReported()
+        {
+            //  Read a row whose text was typed without quotes.
+            ScriptReadResult result = ScriptReaders.Read("id,text\na,Come inside, quickly!\nb,Fine\n");
+            Assert.Equal("b", Assert.Single(result.Lines).Id);
+            Assert.Contains("Put a text with commas in quotes", Assert.Single(result.Problems));
+        }
+
         /// <summary> A file without the needed columns, such as Yarn's metadata file, is refused with an explanation. </summary>
         /// <param name="content">The file's text.</param>
         [Theory]

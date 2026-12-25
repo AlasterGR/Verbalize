@@ -15,6 +15,9 @@ namespace Verbalize.Core.Dialogue
         /// <summary> Where each column sits in a row, by its name. </summary>
         private readonly Dictionary<string, int> columns = new(StringComparer.OrdinalIgnoreCase);
 
+        /// <summary> How many columns the first row names. </summary>
+        private readonly int columnCount;
+
         /// <summary> The rows under the column names. </summary>
         public IReadOnlyList<CsvRow> Rows { get; }
 
@@ -28,6 +31,7 @@ namespace Verbalize.Core.Dialogue
             {
                 columns.TryAdd(header[index].Trim(), index);
             }
+            columnCount = header.Count;
             Rows = rows;
         }
 
@@ -51,6 +55,15 @@ namespace Verbalize.Core.Dialogue
         {
             //  Look the name up among the columns.
             return columns.ContainsKey(column);
+        }
+
+        /// <summary> Tells whether a row has more values than there are columns, which happens when a text with a comma is not in quotes. </summary>
+        /// <param name="row">The row to check.</param>
+        /// <returns>True if it has too many.</returns>
+        public bool HasExtraValues(CsvRow row)
+        {
+            //  Count the values against the columns.
+            return row.Cells.Count > columnCount;
         }
 
         /// <summary> Reads one value from a row. </summary>
