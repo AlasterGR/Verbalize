@@ -1,11 +1,14 @@
 # Verbalize
 
-Windows Forms desktop app (C#, .NET 10) that turns text into speech with Azure AI Speech.
+Windows Forms desktop app (C#, .NET 10) that turns text into speech with Azure AI Speech, and a command-line tool on the same core that makes placeholder voice for game dialogue.
 
 ## Projects
 
 - `Verbalize.App/` — the Windows Forms app (`net10.0-windows`). Runs on Windows only.
+- `Verbalize.Cli/` — the command-line tool `verbalize` (`net10.0`), kept thin: reading what was typed, and the voice providers (Windows' own voices and Azure). Runs everywhere; Windows' voices only on Windows.
 - `Verbalize.Core/` — logic with no Windows or UI dependency (`net10.0`): building and reading SSML, converting and querying the voice list. Put new non-UI logic here so it can be unit tested on any machine.
+  - `Verbalize.Core/Dialogue/` — everything the command-line tool decides: script readers, voices, paths, manifest, captions, mouth shapes. New providers implement `ISpeechProvider`, new file kinds `IOutputWriter`, new script formats `IScriptReader`.
+- `samples/` — a tiny scene to try the tool with, and the Unity script that plays the mouth shapes (`docs/visemes.md`).
 - `Verbalize.Core.Tests/` — xUnit tests for `Verbalize.Core`.
 
 ## Build and test
@@ -13,9 +16,13 @@ Windows Forms desktop app (C#, .NET 10) that turns text into speech with Azure A
 ```sh
 dotnet build Verbalize.sln
 dotnet test Verbalize.Core.Tests
+dotnet run --project Verbalize.Cli -- generate --input samples/Harbour-en.csv --out publish/try --srt --visemes --dry-run
+dotnet publish Verbalize.Cli --configuration Release --runtime win-x64 --output publish/verbalize-win-x64
 ```
 
-Both work on Linux; the app sets `EnableWindowsTargeting`. Cloud sessions install the .NET 10 SDK automatically through `.claude/hooks/session-start.sh`. The app itself can only be run on Windows.
+With a key set, the tool uses Azure and spends its allowance: use `--dry-run` or `--provider windows` when trying things out. After changing a provider, check the times in its files against the real sound.
+
+Building and testing work on Linux; the app sets `EnableWindowsTargeting`. Cloud sessions install the .NET 10 SDK automatically through `.claude/hooks/session-start.sh`. The app itself can only be run on Windows.
 
 ## Coding conventions
 
