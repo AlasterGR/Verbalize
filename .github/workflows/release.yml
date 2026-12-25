@@ -1,0 +1,69 @@
+#  Builds the command-line tool as one file for each system and puts the files in a draft release. It starts only by hand.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to build, such as 0.1.0
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+  VERSION: ${{ inputs.version }}
+
+jobs:
+  #  Test, build and try the tool on each system it is made for.
+  build:
+    name: Build for ${{ matrix.runtime }}
+    strategy:
+      matrix:
+        include:
+          - { runtime: win-x64, os: windows-latest }
+          - { runtime: linux-x64, os: ubuntu-latest }
+          - { runtime: osx-arm64, os: macos-latest }
+          - { runtime: osx-x64, os: macos-latest }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Test
+        run: dotnet test Verbalize.Core.Tests --configuration Release
+      - name: Publish
+        run: dotnet publish Verbalize.Cli --configuration Release --runtime ${{ matrix.runtime }} --output publish -p:Version="$VERSION"
+      - name: Try it
+        run: ./publish/verbalize --version
+      #  Pack the file so that macOS and Linux keep it marked as a program.
+      - name: Pack
+        run: tar -czf "verbalize-${{ matrix.runtime }}.tar.gz" -C publish .
+      - uses: actions/upload-artifact@v7
+        with:
+          name: verbalize-${{ matrix.runtime }}
+          path: verbalize-${{ matrix.runtime }}.tar.gz
+          if-no-files-found: error
+
+  #  Collect the files in a draft, which stays hidden until someone publishes it.
+  draft:
+    name: Draft the release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: files
+          merge-multiple: true
+      - name: Create the draft
+        run: gh release create "v$VERSION" files/*.tar.gz --draft --title "Verbalize $VERSION" --notes "" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA"
+        env:
+          GH_TOKEN: ${{ github.token }}
