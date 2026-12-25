@@ -1,0 +1,4 @@
+language,id,text,file,node,lineNumber,lock,comment
+en,line:harbour-mara-01,Mara: You made it! I was starting to worry.,Assets/Dialogue/Harbour.yarn,Harbour,4,ff735e0b,
+en,line:harbour-tom-01,"Tom: The storm held us back. We lost a day, maybe two, but everyone is safe.",Assets/Dialogue/Harbour.yarn,Harbour,5,38a40d27,
+en,line:harbour-mara-02,Mara: Come inside.,Assets/Dialogue/Harbour.yarn,Harbour,6,a198c9dc,

@@ -33,6 +33,8 @@ namespace Verbalize.Cli
                 ToolRequest request = CommandLine.Parse(arguments);
                 switch (request.Command)
                 {
+                    case ToolCommand.Generate:
+                        return await GenerateAsync(request, cancellation.Token);
                     case ToolCommand.Voices:
                         return await ListVoicesAsync(request, cancellation.Token);
                     case ToolCommand.Version:
@@ -57,6 +59,37 @@ namespace Verbalize.Cli
             {
                 Console.Error.WriteLine("Stopped.");
                 return Failure;
+            }
+        }
+
+        /// <summary> Makes the voice files of the scripts and shows how it went. </summary>
+        /// <param name="request">The request.</param>
+        /// <param name="cancellation">Stops the work between two lines.</param>
+        /// <returns>0 if every line is in order, otherwise 1.</returns>
+        private static async Task<int> GenerateAsync(ToolRequest request, CancellationToken cancellation)
+        {
+            //  Read the settings and the scripts.
+            DialogueConfig config = request.Config == null ? new DialogueConfig() : DialogueConfig.Parse(await File.ReadAllTextAsync(request.Config, cancellation));
+            List<DialogueLine> lines = new();
+            List<string> skippedRows = new();
+            foreach (string input in request.Inputs)
+            {
+                ScriptReadResult script = ScriptReaders.Read(await File.ReadAllTextAsync(input, cancellation));
+                lines.AddRange(script.Lines);
+                skippedRows.AddRange(script.Problems);
+            }
+
+            //  Choose the kinds of files to make.
+            List<IOutputWriter> writers = [new AudioWriter()];
+            GenerationOptions options = new(request.Out!, writers, request.Locale, request.Force, request.DryRun);
+
+            //  Make the files and show the summary.
+            (ISpeechProvider provider, string explanation) = OpenProvider(request.Provider ?? config.Provider);
+            using (provider)
+            {
+                GenerationReport report = await new DialogueGenerator(provider, config, Console.WriteLine).RunAsync(lines, options, cancellation);
+                Console.WriteLine(ReportText.Build(report, skippedRows, explanation));
+                return report.Succeeded ? Success : Failure;
             }
         }
 

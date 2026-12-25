@@ -1,0 +1,7 @@
+title: Harbour
+---
+// A tiny scene to try the tool with. Harbour-en.csv and Harbour-el.csv have the layout of Yarn Spinner's exported strings.
+Mara: You made it! I was starting to worry. #line:harbour-mara-01
+Tom: The storm held us back. We lost a day, maybe two, but everyone is safe. #line:harbour-tom-01
+Mara: Come inside. #line:harbour-mara-02
+===
