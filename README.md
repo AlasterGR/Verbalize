@@ -33,5 +33,5 @@ Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download). The app runs 
 ```sh
 dotnet build Verbalize.sln
 dotnet test Verbalize.Core.Tests
-dotnet run --project 2022TextToSpeech   # Windows only
+dotnet run --project Verbalize.App   # Windows only
 ```

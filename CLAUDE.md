@@ -4,7 +4,7 @@ Windows Forms desktop app (C#, .NET 10) that turns text into speech with Azure A
 
 ## Projects
 
-- `2022TextToSpeech/` — the Windows Forms app (`net10.0-windows`). Runs on Windows only.
+- `Verbalize.App/` — the Windows Forms app (`net10.0-windows`). Runs on Windows only.
 - `Verbalize.Core/` — logic with no Windows or UI dependency (`net10.0`): building and reading SSML, converting and querying the voice list. Put new non-UI logic here so it can be unit tested on any machine.
 - `Verbalize.Core.Tests/` — xUnit tests for `Verbalize.Core`.
 
