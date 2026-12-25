@@ -124,6 +124,7 @@ namespace Verbalize.Cli
             //  Open the chosen provider.
             ProviderDecision decision = ProviderChooser.Choose(requested, credentials.HasKey, OperatingSystem.IsWindows());
             if (decision.Provider == ProviderChooser.Windows && OperatingSystem.IsWindows()) { return (new WindowsSpeechProvider(), decision.Explanation); }
+            if (decision.Provider == ProviderChooser.Azure) { return (new AzureSpeechProvider(credentials), decision.Explanation); }
             throw new SpeechProviderException(decision.Explanation, SpeechFailure.EveryLine);
         }
     }
