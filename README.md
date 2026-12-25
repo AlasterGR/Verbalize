@@ -1,7 +1,16 @@
-![Verbalize logo2](https://github.com/AlasterGR/Verbalize/assets/35509561/64d0719e-65bf-4204-aed4-5233fe056c12)
+# Verbalize
 
-Verbalize is an app which utilizes Microsoft's Azure Cognitive Services to deliver text-to-speech transformation in a realistic and nuanced manner.
+![The Verbalize window: a short story to read aloud, the voice settings, and the Speak and Save buttons](docs/images/verbalize-window.png)
 
+Verbalize is a Windows desktop app that turns text into natural speech with Azure AI Speech. Type or load a text, choose a language, voice and style, listen to it, and save it as a sound file.
+
+## The story so far
+
+Verbalize began in 2022 as a Windows Forms app with most of its logic inside the window's own code. In late 2026 it was reworked step by step:
+
+- **From old code to a tested core.** The app moved from .NET 7 to .NET 10, and the logic that does not need Windows moved into its own library, [`Verbalize.Core`](Verbalize.Core), now covered by 187 unit tests. Along the way, bugs in the pitch slider, batch export, loading files, choosing voices and stopping the speech were fixed.
+- **A UX audit against named principles.** The window was checked against nine principles based on Joe Natoli's work, each with a check that passes or fails. The findings, decisions and progress are in the [UI plan](docs/ui-plan.md). Six of its ten steps are built, with the small gaps noted there, among them one Speak/Stop button, Undo after Clear, plain labels, and messages in the window instead of pop-ups. The rest are paused while the app's direction is reconsidered.
+- **A safety review.** The Azure key moved out of the code. XML files that contain document type definitions are refused, so a crafted file cannot hang the app or read other files. Only plain region names are accepted, so the key can only be sent to an Azure address.
 
 ## Setting up your Azure key
 
