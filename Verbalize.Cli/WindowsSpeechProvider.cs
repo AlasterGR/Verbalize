@@ -9,8 +9,8 @@ namespace Verbalize.Cli
     [SupportedOSPlatform("windows")]
     internal sealed class WindowsSpeechProvider : ISpeechProvider
     {
-        /// <summary> How many sound samples the files hold per second, which is what these voices make by themselves. </summary>
-        private const int SamplesPerSecond = 22050;
+        /// <summary> How many sound samples the files hold per second. This is what these voices make by themselves; with any other number, Windows gives wrong times for the words and mouth shapes. </summary>
+        private const int SamplesPerSecond = 16000;
 
         /// <summary> The name used in settings and files. </summary>
         public string Name => ProviderChooser.Windows;
