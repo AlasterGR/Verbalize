@@ -174,6 +174,27 @@ namespace Verbalize.Core.Tests.Dialogue
             Assert.Equal(4, alwaysBusy.Spoken.Count);
         }
 
+        /// <summary> Captions and lip-sync files go to their own folders, are made when first asked for, and are not trusted after a run without them. </summary>
+        [Fact]
+        public async Task Run_ExtraFiles_StayInStep()
+        {
+            //  Make only the sound, then ask for the other files too.
+            IOutputWriter[] all = [new AudioWriter(), new SrtWriter(), new VisemeWriter()];
+            await Run(new FakeProvider(), [Script[0]]);
+            Assert.Single((await Run(new FakeProvider(), [Script[0]], writers: all)).Made);
+            Assert.Equal(["captions/en/one.srt", "en/one.wav", "verbalize-manifest.json", "visemes/en/one.visemes.json"], ListFiles());
+
+            //  Edit the line and make only its sound, then ask for everything again.
+            DialogueLine[] edited = [Script[0] with { Text = "Hi" }];
+            await Run(new FakeProvider(), edited);
+            GenerationReport report = await Run(new FakeProvider(), edited, writers: all);
+
+            //  Check that the old captions were noticed and replaced.
+            Assert.Single(report.Made);
+            Assert.Contains("Hi", File.ReadAllText(Path.Combine(folder, "captions", "en", "one.srt")));
+            Assert.Equal(1, (await Run(new FakeProvider(), edited, writers: all)).Unchanged);
+        }
+
         /// <summary> Two lines with the same name in one language do not overwrite each other. </summary>
         [Fact]
         public async Task Run_SameNameTwice_ReportsTheSecond()

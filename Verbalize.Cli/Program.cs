@@ -81,6 +81,8 @@ namespace Verbalize.Cli
 
             //  Choose the kinds of files to make.
             List<IOutputWriter> writers = [new AudioWriter()];
+            if (request.Srt) { writers.Add(new SrtWriter()); }
+            if (request.Visemes) { writers.Add(new VisemeWriter()); }
             GenerationOptions options = new(request.Out!, writers, request.Locale, request.Force, request.DryRun);
 
             //  Make the files and show the summary.
