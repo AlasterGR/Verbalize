@@ -24,6 +24,8 @@ Verbalize needs an [Azure AI Speech](https://learn.microsoft.com/azure/ai-servic
 
 Environment variables take priority over the settings file. Without a key, the app still opens but tells you that speaking, exporting sound and downloading voices will not work yet.
 
+Early versions of this repository contained Azure keys, and they are still visible in its history. They no longer work: their Azure resource was deleted and purged on 13 November 2026.
+
 ## Building and testing
 
 Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download). The app runs on Windows; building and testing also work on Linux and macOS.
